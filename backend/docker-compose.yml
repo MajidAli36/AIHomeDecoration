@@ -33,6 +33,7 @@ services:
       - "6379:6379"
     volumes:
       - aihomedecoration_redis:/data
+    # noeviction: required for BullMQ — allkeys-lru can drop queue keys under memory pressure
     command:
       [
         "redis-server",
@@ -41,7 +42,7 @@ services:
         "--maxmemory",
         "256mb",
         "--maxmemory-policy",
-        "allkeys-lru",
+        "noeviction",
         "--tcp-keepalive",
         "60",
       ]

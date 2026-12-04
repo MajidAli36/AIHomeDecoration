@@ -40,9 +40,9 @@ Module: `authApi.ts`
 |--------|------|---------|
 | GET | `/api/projects` | List projects |
 | POST | `/api/projects` | Create project |
-| GET | `/api/projects/{id}` | Project details |
-| PUT | `/api/projects/{id}` | Update project |
-| DELETE | `/api/projects/{id}` | Delete project |
+| GET | `/api/projects/{projectId}` | Project details |
+| PUT | `/api/projects/{projectId}` | Update project |
+| DELETE | `/api/projects/{projectId}` | Delete project |
 
 Module: `projectApi.ts`
 
