@@ -1,0 +1,39 @@
+{
+  "common": {
+    "appName": "AIHomeDecoration",
+    "continue": "جاری رکھیں",
+    "save": "محفوظ کریں",
+    "cancel": "منسوخ",
+    "delete": "حذف",
+    "share": "شیئر",
+    "preview": "پیش نظارہ",
+    "sampleRates": "نمونہ نرخ — ٹھیکیدار کا کوٹ نہیں"
+  },
+  "home": {
+    "quickActions": "فوری اقدامات",
+    "estimateCost": "لاگت کا اندازہ",
+    "measurements": "پیمائش",
+    "viewer3d": "تین جہتی نظارہ"
+  },
+  "estimates": {
+    "title": "مرمت کے تخمینے",
+    "create": "تخمینہ بنائیں",
+    "greyStructure": "گرے سٹرکچر",
+    "finishing": "فنشنگ",
+    "exterior": "بیرونی",
+    "grandTotal": "کل رقم",
+    "perSqFt": "فی مربع فٹ",
+    "assumptions": "فرضیات",
+    "exportPdf": "پی ڈی ایف",
+    "city": "شہر",
+    "quality": "معیار",
+    "contingency": "اضافی محفوظ رقم"
+  },
+  "budget": {
+    "title": "بجٹ ٹریکر",
+    "budget": "بجٹ",
+    "estimate": "تخمینہ",
+    "spent": "خرچ",
+    "addExpense": "خرچ درج کریں"
+  }
+}

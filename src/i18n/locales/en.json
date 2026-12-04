@@ -1,0 +1,39 @@
+{
+  "common": {
+    "appName": "AIHomeDecoration",
+    "continue": "Continue",
+    "save": "Save",
+    "cancel": "Cancel",
+    "delete": "Delete",
+    "share": "Share",
+    "preview": "Preview",
+    "sampleRates": "Sample rates — not a contractor quote"
+  },
+  "home": {
+    "quickActions": "Quick actions",
+    "estimateCost": "Estimate cost",
+    "measurements": "Measurements",
+    "viewer3d": "3D viewer"
+  },
+  "estimates": {
+    "title": "Renovation estimates",
+    "create": "Create estimate",
+    "greyStructure": "Grey structure",
+    "finishing": "Finishing",
+    "exterior": "Exterior",
+    "grandTotal": "Grand total",
+    "perSqFt": "Per sq ft",
+    "assumptions": "Assumptions",
+    "exportPdf": "Export PDF",
+    "city": "City",
+    "quality": "Quality tier",
+    "contingency": "Contingency"
+  },
+  "budget": {
+    "title": "Budget tracker",
+    "budget": "Budget",
+    "estimate": "Estimate",
+    "spent": "Spent",
+    "addExpense": "Add expense"
+  }
+}

@@ -1,0 +1,315 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String   @id @default(cuid())
+  email                String   @unique
+  passwordHash         String
+  fullName             String
+  phone                String?
+  avatarUri            String?
+  onboardingComplete   Boolean  @default(false)
+  profileSetupComplete Boolean  @default(false)
+  creditBalance        Int      @default(100)
+  planId               String   @default("free")
+  /// ISO-like country profile (PK | US | AE | GB | SA | OTHER)
+  countryCode          String   @default("PK")
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  refreshTokens RefreshToken[]
+  projects      Project[]
+  estimates     Estimate[]
+  designs       Design[]
+  aiJobs        AiJob[]
+  creditLedger  CreditTransaction[]
+
+  @@index([planId])
+  @@index([countryCode])
+  @@index([phone])
+  @@map("users")
+}
+
+model RefreshToken {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+  @@map("refresh_tokens")
+}
+
+model Project {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title        String
+  description  String   @default("")
+  propertyType String
+  location     String   @default("")
+  status       String   @default("Draft") // Draft | In progress | Completed | Archived
+  coverUri     String?
+  photoUris    String[] @default([])
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  rooms     Room[]
+  estimates Estimate[]
+  designs   Design[]
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([userId, status])
+  @@map("projects")
+}
+
+model Room {
+  id           String   @id @default(cuid())
+  projectId    String
+  project      Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name         String
+  roomType     String
+  width        Float
+  length       Float
+  height       Float
+  unit         String   @default("m")
+  notes        String   @default("")
+  measurements Json?
+  scanId       String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  photos    RoomPhoto[]
+  estimates Estimate[]
+  designs   Design[]
+  aiJobs    AiJob[]
+
+  @@index([projectId, createdAt])
+  @@index([roomType])
+  @@map("rooms")
+}
+
+model RoomPhoto {
+  id        String   @id @default(cuid())
+  roomId    String
+  room      Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  uri       String
+  source    String   @default("gallery")
+  createdAt DateTime @default(now())
+
+  @@index([roomId, createdAt])
+  @@map("room_photos")
+}
+
+model Estimate {
+  id                String   @id @default(cuid())
+  userId            String
+  user              User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId         String
+  project           Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  roomId            String
+  room              Room     @relation(fields: [roomId], references: [id], onDelete: Cascade)
+  title             String
+  currency          String   @default("PKR")
+  countryCode       String   @default("PK")
+  countryLabel      String?
+  qualityTier       String   @default("standard")
+  wastagePercent    Float    @default(10)
+  curtainFullness   Float    @default(2)
+  materials         Json
+  labor             Json
+  additionalCharges Float    @default(0)
+  materialSubtotal  Float
+  laborSubtotal     Float
+  structureSubtotal Float    @default(0)
+  interiorSubtotal  Float    @default(0)
+  exteriorSubtotal  Float    @default(0)
+  grandTotal        Float
+  variancePercent   Float    @default(5)
+  grandTotalLow     Float?
+  grandTotalHigh    Float?
+  quantitySummary   Json?
+  quantityLabels    Json?
+  scopeLabels       Json?
+  notes             String   @default("")
+  fromImageMock     Boolean  @default(false)
+  inputSnapshot     Json?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([projectId])
+  @@index([roomId])
+  @@index([countryCode])
+  @@map("estimates")
+}
+
+model Design {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  roomId    String?
+  room      Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  styleId   String?
+  status    String   @default("saved")
+  resultUrl String?
+  inputJson Json?
+  saved     Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([userId, saved, updatedAt(sort: Desc)])
+  @@index([roomId, createdAt(sort: Desc)])
+  @@index([styleId])
+  @@index([resultUrl])
+  @@map("designs")
+}
+
+model AiJob {
+  id           String   @id @default(cuid())
+  userId       String
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  roomId       String?
+  room         Room?    @relation(fields: [roomId], references: [id], onDelete: SetNull)
+  /// Set by worker when a Design row is created for this job.
+  designId     String?
+  status       String   @default("queued") // queued | processing | done | failed
+  inputJson    Json
+  resultUrl    String?
+  errorMessage String?
+  creditCost   Int      @default(5)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([status, createdAt])
+  @@index([designId])
+  @@index([userId, status])
+  @@map("ai_jobs")
+}
+
+model CreditTransaction {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  delta     Int
+  reason    String
+  refId     String?
+  createdAt DateTime @default(now())
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([refId])
+  @@map("credit_transactions")
+}
+
+model FurnitureItem {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  description String   @default("")
+  pricePkr    Float
+  imageUri    String?
+  widthCm     Float?
+  heightCm    Float?
+  depthCm     Float?
+  styleTags   String[] @default([])
+  countryCode String   @default("PK")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, category])
+  @@index([active, countryCode, name])
+  @@index([name])
+  @@map("furniture_items")
+}
+
+model MaterialItem {
+  id          String   @id @default(cuid())
+  name        String
+  category    String
+  description String   @default("")
+  pricePkr    Float
+  unit        String   @default("sqm")
+  imageUri    String?
+  surface     String?
+  styleTags   String[] @default([])
+  countryCode String   @default("PK")
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, category])
+  @@index([active, countryCode, name])
+  @@index([surface])
+  @@map("material_items")
+}
+
+/// Country-wise construction rate books (not city). Cached in Redis.
+model CountryRateBook {
+  countryCode    String   @id
+  countryLabel   String
+  currency       String
+  lastUpdated    DateTime
+  source         String   @default("market_sample")
+  sourceNote     String?
+  scopeLabels    Json
+  quantityLabels Json
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  lines CountryRateLine[]
+
+  @@index([currency])
+  @@map("country_rate_books")
+}
+
+model CountryRateLine {
+  id          String          @id @default(cuid())
+  countryCode String
+  book        CountryRateBook @relation(fields: [countryCode], references: [countryCode], onDelete: Cascade)
+  rateId      String
+  name        String
+  category    String
+  unit        String
+  economy     Float
+  standard    Float
+  premium     Float
+  lastUpdated DateTime
+  source      String          @default("market_sample")
+
+  @@unique([countryCode, rateId])
+  @@index([countryCode])
+  @@index([rateId])
+  @@map("country_rate_lines")
+}
+
+/// Style / product embeddings via pgvector (vector column added in SQL).
+model Embedding {
+  id         String                       @id @default(cuid())
+  entityType String // furniture | material | style | design
+  entityId   String
+  embedding  Unsupported("vector(1536)")?
+  model      String                       @default("text-embedding-3-small")
+  dims       Int                          @default(1536)
+  /// Optional text used to build the vector (for re-embed jobs).
+  content    String?
+  createdAt  DateTime                     @default(now())
+  updatedAt  DateTime                     @updatedAt
+
+  @@unique([entityType, entityId])
+  @@index([entityType])
+  @@map("embeddings")
+}

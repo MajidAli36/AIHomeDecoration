@@ -1,0 +1,29 @@
+# Production-ish overrides (do not publish DB/Redis/AI ports to the host).
+# Requires Compose v2.24+ for !reset (Docker Desktop current versions include this).
+#
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --env-file .env up -d --build
+#   docker compose -f docker-compose.yml -f docker-compose.prod.yml --profile tools run --rm bootstrap
+
+services:
+  postgres:
+    ports: !reset []
+    restart: always
+
+  redis:
+    ports: !reset []
+    restart: always
+
+  ai:
+    ports: !reset []
+    restart: always
+    environment:
+      MOCK_AI: ${MOCK_AI:-false}
+
+  api:
+    restart: always
+    environment:
+      NODE_ENV: production
+      OTP_RETURN_CODE: ${OTP_RETURN_CODE:-false}
+
+  worker:
+    restart: always

@@ -1,0 +1,165 @@
+# Production-style local stack for AIHomeDecoration.
+# Expo app stays OUTSIDE Docker — point EXPO_PUBLIC_API_BASE_URL at http://localhost:3001
+#
+#   cp .env.example .env
+#   docker compose up -d --build
+#   docker compose --profile tools run --rm bootstrap
+#   curl http://localhost:3001/api/health
+
+services:
+  postgres:
+    image: pgvector/pgvector:pg16
+    container_name: aihomedecoration-postgres
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-aihomedecoration}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-aihomedecoration}
+      POSTGRES_DB: ${POSTGRES_DB:-aihomedecoration}
+    ports:
+      - "5432:5432"
+    volumes:
+      - aihomedecoration_pg:/var/lib/postgresql/data
+      - ./scripts/init-pgvector.sql:/docker-entrypoint-initdb.d/01-pgvector.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-aihomedecoration} -d ${POSTGRES_DB:-aihomedecoration}"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    container_name: aihomedecoration-redis
+    ports:
+      - "6379:6379"
+    volumes:
+      - aihomedecoration_redis:/data
+    command:
+      [
+        "redis-server",
+        "--appendonly",
+        "yes",
+        "--maxmemory",
+        "256mb",
+        "--maxmemory-policy",
+        "allkeys-lru",
+        "--tcp-keepalive",
+        "60",
+      ]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    restart: unless-stopped
+
+  ai:
+    build:
+      context: ./ai-service
+      dockerfile: Dockerfile
+    container_name: aihomedecoration-ai
+    environment:
+      MOCK_AI: ${MOCK_AI:-true}
+    ports:
+      - "8000:8000"
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "python",
+          "-c",
+          "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health')",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  bootstrap:
+    build:
+      context: ./api
+      dockerfile: Dockerfile.bootstrap
+    container_name: aihomedecoration-bootstrap
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://aihomedecoration:aihomedecoration@postgres:5432/aihomedecoration?schema=public}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+    volumes:
+      - ./scripts/pgvector-embeddings.sql:/scripts/pgvector-embeddings.sql:ro
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+    profiles:
+      - tools
+
+  api:
+    build:
+      context: ./api
+      dockerfile: Dockerfile
+    container_name: aihomedecoration-api
+    environment:
+      NODE_ENV: production
+      PORT: 3001
+      HOSTNAME: 0.0.0.0
+      DATABASE_URL: ${DATABASE_URL:-postgresql://aihomedecoration:aihomedecoration@postgres:5432/aihomedecoration?schema=public}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai:8000}
+      CACHE_TTL_RATES: ${CACHE_TTL_RATES:-3600}
+      CACHE_TTL_CATALOGUE: ${CACHE_TTL_CATALOGUE:-600}
+      OTP_RETURN_CODE: ${OTP_RETURN_CODE:-true}
+      JWT_ACCESS_SECRET: ${JWT_ACCESS_SECRET:-change-me-access-secret-min-32-chars!!}
+      JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:-change-me-refresh-secret-min-32-chars!}
+      JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
+      JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-30d}
+      R2_ACCOUNT_ID: ${R2_ACCOUNT_ID:-}
+      R2_ACCESS_KEY_ID: ${R2_ACCESS_KEY_ID:-}
+      R2_SECRET_ACCESS_KEY: ${R2_SECRET_ACCESS_KEY:-}
+      R2_BUCKET: ${R2_BUCKET:-aihomedecoration}
+      R2_PUBLIC_BASE_URL: ${R2_PUBLIC_BASE_URL:-}
+    ports:
+      - "${API_PORT:-3001}:3001"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai:
+        condition: service_started
+    healthcheck:
+      test:
+        [
+          "CMD",
+          "node",
+          "-e",
+          "fetch('http://127.0.0.1:3001/api/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))",
+        ]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 40s
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: ./worker
+      dockerfile: Dockerfile
+    container_name: aihomedecoration-worker
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:-postgresql://aihomedecoration:aihomedecoration@postgres:5432/aihomedecoration?schema=public}
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+      AI_SERVICE_URL: ${AI_SERVICE_URL:-http://ai:8000}
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      ai:
+        condition: service_started
+      api:
+        condition: service_started
+    restart: unless-stopped
+
+volumes:
+  aihomedecoration_pg:
+  aihomedecoration_redis:

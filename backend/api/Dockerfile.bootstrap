@@ -1,0 +1,17 @@
+# One-shot DB bootstrap: generate → db push → indexes SQL → seed
+FROM node:22-alpine
+WORKDIR /app
+
+RUN apk add --no-cache openssl
+
+COPY package.json package-lock.json* ./
+RUN npm install
+
+COPY prisma ./prisma
+COPY tsconfig.json ./tsconfig.json
+# seed.ts imports ./seedRates from prisma/
+COPY docker-bootstrap.sh /docker-bootstrap.sh
+RUN chmod +x /docker-bootstrap.sh && sed -i 's/\r$//' /docker-bootstrap.sh
+
+# SQL file is mounted at runtime: /scripts/pgvector-embeddings.sql
+CMD ["/docker-bootstrap.sh"]

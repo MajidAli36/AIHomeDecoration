@@ -1,0 +1,12 @@
+node_modules/
+.expo/
+.next/
+.git/
+
+.env
+.env.*
+!.env.example
+
+*.md
+Dockerfile*
+.dockerignore

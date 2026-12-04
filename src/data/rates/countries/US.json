@@ -1,0 +1,43 @@
+{
+  "countryCode": "US",
+  "countryLabel": "United States",
+  "currency": "USD",
+  "lastUpdated": "2026-12-01",
+  "source": "market_sample",
+  "sourceNote": "US national planning samples. Regional bids often land about ±5% of this band.",
+  "scopeLabels": {
+    "structure": "Structure / shell",
+    "interior": "Interior finishes",
+    "exterior": "Exterior",
+    "labour": "Labor"
+  },
+  "quantityLabels": {
+    "brick": "Brick",
+    "cement": "Cement bags",
+    "sand": "Sand",
+    "aggregate": "Gravel / aggregate",
+    "steel": "Rebar"
+  },
+  "rates": [
+    { "id": "brick", "name": "Common brick", "category": "Masonry", "unit": "pcs", "economy": 0.55, "standard": 0.75, "premium": 1.2, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "cement", "name": "Portland cement (94 lb bag)", "category": "Cement", "unit": "bag", "economy": 12, "standard": 15, "premium": 19, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "steel_g40", "name": "Rebar (#4 equiv.)", "category": "Steel", "unit": "kg", "economy": 1.1, "standard": 1.35, "premium": 1.7, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "steel_g60", "name": "Rebar Grade 60", "category": "Steel", "unit": "kg", "economy": 1.2, "standard": 1.45, "premium": 1.85, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "sand", "name": "Construction sand", "category": "Aggregates", "unit": "cft", "economy": 0.45, "standard": 0.6, "premium": 0.85, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "bajri", "name": "Gravel / crushed stone", "category": "Aggregates", "unit": "cft", "economy": 0.5, "standard": 0.7, "premium": 1.0, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "labour_mason", "name": "Mason (day)", "category": "Labor", "unit": "day", "economy": 280, "standard": 380, "premium": 520, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "labour_helper", "name": "Construction laborer (day)", "category": "Labor", "unit": "day", "economy": 160, "standard": 220, "premium": 300, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "labour_finisher", "name": "Finish carpenter / painter", "category": "Labor", "unit": "hour", "economy": 35, "standard": 55, "premium": 75, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "wall_paint", "name": "Interior latex paint", "category": "Paint", "unit": "litre", "economy": 6, "standard": 10, "premium": 18, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "floor_tile", "name": "Floor tile", "category": "Tile", "unit": "sqm", "economy": 25, "standard": 45, "premium": 90, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "exterior_paint", "name": "Exterior paint", "category": "Paint", "unit": "litre", "economy": 8, "standard": 14, "premium": 22, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "interior_plaster", "name": "Interior drywall / plaster", "category": "Plaster", "unit": "sqm", "economy": 12, "standard": 20, "premium": 35, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "exterior_plaster", "name": "Exterior stucco / render", "category": "Plaster", "unit": "sqm", "economy": 15, "standard": 25, "premium": 40, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "wallpaper", "name": "Wallpaper", "category": "Wall covering", "unit": "roll", "economy": 25, "standard": 40, "premium": 75, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "ceiling", "name": "Ceiling finish", "category": "Ceiling", "unit": "sqm", "economy": 20, "standard": 35, "premium": 60, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "skirting", "name": "Baseboard / skirting", "category": "Trim", "unit": "m", "economy": 4, "standard": 8, "premium": 16, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "curtain", "name": "Window treatments", "category": "Soft furnishings", "unit": "m width", "economy": 15, "standard": 30, "premium": 60, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "door_install", "name": "Door install", "category": "Openings", "unit": "pcs", "economy": 180, "standard": 280, "premium": 450, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "window_install", "name": "Window install", "category": "Openings", "unit": "pcs", "economy": 220, "standard": 350, "premium": 550, "lastUpdated": "2026-12-01", "source": "market_sample" }
+  ]
+}

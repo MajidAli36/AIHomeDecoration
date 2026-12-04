@@ -1,0 +1,16 @@
+export const queryKeys = {
+  authSession: ['auth', 'session'] as const,
+  projects: ['projects'] as const,
+  project: (id: string) => ['projects', id] as const,
+  rooms: (projectId: string) => ['rooms', projectId] as const,
+  room: (id: string) => ['rooms', 'detail', id] as const,
+  designs: (roomId: string) => ['designs', roomId] as const,
+  furniture: ['furniture'] as const,
+  furnitureItem: (id: string) => ['furniture', id] as const,
+  materials: ['materials'] as const,
+  materialItem: (id: string) => ['materials', id] as const,
+  estimates: ['estimates'] as const,
+  subscriptionPlans: ['subscriptions', 'plans'] as const,
+  subscriptionCurrent: ['subscriptions', 'current'] as const,
+  profile: ['profile'] as const,
+} as const;

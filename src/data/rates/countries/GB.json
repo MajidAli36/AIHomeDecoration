@@ -1,0 +1,43 @@
+{
+  "countryCode": "GB",
+  "countryLabel": "United Kingdom",
+  "currency": "GBP",
+  "lastUpdated": "2026-12-01",
+  "source": "market_sample",
+  "sourceNote": "UK national planning samples. Merchant/contractor quotes often sit about ±5%.",
+  "scopeLabels": {
+    "structure": "Structure",
+    "interior": "Internal finishes",
+    "exterior": "External works",
+    "labour": "Labour"
+  },
+  "quantityLabels": {
+    "brick": "Bricks",
+    "cement": "Cement bags",
+    "sand": "Sand",
+    "aggregate": "Aggregate",
+    "steel": "Reinforcement bar"
+  },
+  "rates": [
+    { "id": "brick", "name": "Common brick", "category": "Brickwork", "unit": "pcs", "economy": 0.45, "standard": 0.7, "premium": 1.1, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "cement", "name": "Cement (bag)", "category": "Cement", "unit": "bag", "economy": 6, "standard": 8, "premium": 11, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "steel_g40", "name": "Reinforcement bar", "category": "Steel", "unit": "kg", "economy": 0.9, "standard": 1.15, "premium": 1.5, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "steel_g60", "name": "High-yield rebar", "category": "Steel", "unit": "kg", "economy": 1.0, "standard": 1.25, "premium": 1.65, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "sand", "name": "Building sand", "category": "Aggregates", "unit": "cft", "economy": 0.4, "standard": 0.55, "premium": 0.8, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "bajri", "name": "Aggregate / ballast", "category": "Aggregates", "unit": "cft", "economy": 0.45, "standard": 0.65, "premium": 0.95, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "labour_mason", "name": "Bricklayer (day)", "category": "Labour", "unit": "day", "economy": 180, "standard": 250, "premium": 340, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "labour_helper", "name": "Labourer (day)", "category": "Labour", "unit": "day", "economy": 110, "standard": 150, "premium": 200, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "labour_finisher", "name": "Finishing trades", "category": "Labour", "unit": "hour", "economy": 28, "standard": 42, "premium": 58, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "wall_paint", "name": "Emulsion paint", "category": "Decor", "unit": "litre", "economy": 5, "standard": 9, "premium": 16, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "floor_tile", "name": "Floor tiles", "category": "Tiling", "unit": "sqm", "economy": 20, "standard": 40, "premium": 85, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "exterior_paint", "name": "Masonry paint", "category": "Decor", "unit": "litre", "economy": 7, "standard": 12, "premium": 20, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "interior_plaster", "name": "Internal plaster", "category": "Plaster", "unit": "sqm", "economy": 15, "standard": 25, "premium": 40, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "exterior_plaster", "name": "External render", "category": "Plaster", "unit": "sqm", "economy": 18, "standard": 30, "premium": 48, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "wallpaper", "name": "Wallpaper", "category": "Decor", "unit": "roll", "economy": 18, "standard": 30, "premium": 55, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "ceiling", "name": "Ceiling finish", "category": "Ceiling", "unit": "sqm", "economy": 18, "standard": 30, "premium": 50, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "skirting", "name": "Skirting board", "category": "Joinery", "unit": "m", "economy": 4, "standard": 8, "premium": 15, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "curtain", "name": "Curtains", "category": "Soft furnishings", "unit": "m width", "economy": 20, "standard": 35, "premium": 70, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "door_install", "name": "Door hanging", "category": "Openings", "unit": "pcs", "economy": 120, "standard": 200, "premium": 320, "lastUpdated": "2026-12-01", "source": "market_sample" },
+    { "id": "window_install", "name": "Window fitting", "category": "Openings", "unit": "pcs", "economy": 150, "standard": 250, "premium": 400, "lastUpdated": "2026-12-01", "source": "market_sample" }
+  ]
+}

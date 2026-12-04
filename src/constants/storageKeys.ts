@@ -1,0 +1,38 @@
+export const STORAGE_KEYS = {
+  ONBOARDING_COMPLETE: '@aihomedecoration/onboarding_complete',
+  AUTH_SESSION: '@aihomedecoration/auth_session',
+  AUTH_ACCOUNTS: '@aihomedecoration/auth_accounts',
+  USER_PREFERENCES: '@aihomedecoration/user_preferences',
+  PROJECTS: '@aihomedecoration/projects',
+  DESIGNS: '@aihomedecoration/designs',
+  AI_CREDITS: '@aihomedecoration/ai_credits',
+  STYLE_FAVOURITES: '@aihomedecoration/style_favourites',
+  FURNITURE_FAVOURITES: '@aihomedecoration/furniture_favourites',
+  MATERIAL_FAVOURITES: '@aihomedecoration/material_favourites',
+  EDITOR_SCENES: '@aihomedecoration/editor_scenes',
+  ESTIMATES: '@aihomedecoration/estimates',
+  EXPENSES: '@aihomedecoration/expenses',
+  STORAGE_VERSION: '@aihomedecoration/storage_version',
+  SUBSCRIPTION: '@aihomedecoration/subscription',
+
+  CREDIT_LEDGER: '@aihomedecoration/credit_ledger',
+  SUBSCRIPTION_TX: '@aihomedecoration/subscription_tx',
+  REFERRAL: '@aihomedecoration/referral',
+  CONTRACTORS_QUOTES: '@aihomedecoration/contractors_quotes',
+  CONTRACTORS_REQUESTS: '@aihomedecoration/contractors_requests',
+  HOUSE_PROJECTS: '@aihomedecoration/house_projects',
+  DEVELOPMENTS: '@aihomedecoration/developments',
+  APP_BOOTSTRAPPED: '@aihomedecoration/app_bootstrapped',
+  FEEDBACK: '@aihomedecoration/feedback',
+  PENDING_PHONE_OTP: '@aihomedecoration/pending_phone_otp',
+  CATALOGUE_RECENT: '@aihomedecoration/catalogue_recent',
+  CATALOGUE_COMPARE: '@aihomedecoration/catalogue_compare',
+  PLANNER_TASKS: '@aihomedecoration/planner_tasks',
+  MOOD_BOARDS: '@aihomedecoration/mood_boards',
+  LOCAL_REMINDERS: '@aihomedecoration/local_reminders',
+} as const;
+
+export const SECURE_STORAGE_KEYS = {
+  ACCESS_TOKEN: 'aihomedecoration_access_token',
+  REFRESH_TOKEN: 'aihomedecoration_refresh_token',
+} as const;
