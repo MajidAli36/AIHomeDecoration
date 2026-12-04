@@ -44,7 +44,7 @@ export default function ContractorsIndexScreen() {
 
   useFocusEffect(
     useCallback(() => {
-      hydrate({
+      void hydrate({
         cityId: cityId || undefined,
         category: category || undefined,
         query: query || undefined,

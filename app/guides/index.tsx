@@ -1,29 +1,43 @@
-import { router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
+import { useCallback } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { PrimaryButton, Screen } from '@/components';
+import { EmptyState, PrimaryButton, Screen } from '@/components';
 import { routes } from '@/constants/routes';
-import { GUIDES } from '@/mocks/guides';
+import { useGuideStore } from '@/store/guideStore';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function GuidesIndexScreen() {
+  const guides = useGuideStore((s) => s.guides);
+  const hydrate = useGuideStore((s) => s.hydrate);
+
+  useFocusEffect(
+    useCallback(() => {
+      void hydrate();
+    }, [hydrate]),
+  );
+
   return (
     <Screen scroll>
       <Text style={styles.lead}>
-        Placeholder articles for renovation planning. Not professional advice.
+        Renovation planning articles from the API. Not professional advice.
       </Text>
-      {GUIDES.map((guide) => (
-        <View key={guide.id} style={styles.card}>
-          <Text style={styles.badge}>Placeholder</Text>
-          <Text style={styles.title}>{guide.title}</Text>
-          <Text style={styles.meta}>{guide.summary}</Text>
-          <PrimaryButton
-            label="Read"
-            onPress={() => router.push(routes.guideDetails(guide.id))}
-            style={{ marginTop: spacing.md }}
-          />
-        </View>
-      ))}
+      {guides.length === 0 ? (
+        <EmptyState title="No guides yet" message="Pull to refresh after the server seed runs." />
+      ) : (
+        guides.map((guide) => (
+          <View key={guide.id} style={styles.card}>
+            {guide.placeholder ? <Text style={styles.badge}>Guide</Text> : null}
+            <Text style={styles.title}>{guide.title}</Text>
+            <Text style={styles.meta}>{guide.summary}</Text>
+            <PrimaryButton
+              label="Read"
+              onPress={() => router.push(routes.guideDetails(guide.id))}
+              style={{ marginTop: spacing.md }}
+            />
+          </View>
+        ))
+      )}
     </Screen>
   );
 }

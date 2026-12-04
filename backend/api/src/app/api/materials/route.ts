@@ -85,6 +85,17 @@ export async function GET(req: Request) {
     return ok(mapped);
   } catch (error) {
     console.error(error);
+    const code =
+      error && typeof error === 'object' && 'code' in error
+        ? String((error as { code: unknown }).code)
+        : '';
+    if (code === 'P2021' || code === 'P2022') {
+      return fail(
+        'Materials table missing. Run DB bootstrap on the server.',
+        'SERVER',
+        503,
+      );
+    }
     return fail('Could not load materials.', 'SERVER', 500);
   }
 }

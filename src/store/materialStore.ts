@@ -31,13 +31,18 @@ export const useMaterialStore = create<MaterialState>((set, get) => ({
   hydrate: async () => {
     const favouriteIds =
       (await asyncStorage.getItem<string[]>(STORAGE_KEYS.MATERIAL_FAVOURITES)) ?? [];
-    const remote = await materialApi.list();
-    set({
-      items: remote.map((item) => ({
-        ...item,
-        isFavourite: favouriteIds.includes(item.id) || item.isFavourite,
-      })),
-    });
+    try {
+      const remote = await materialApi.list();
+      set({
+        items: remote.map((item) => ({
+          ...item,
+          isFavourite: favouriteIds.includes(item.id) || item.isFavourite,
+        })),
+      });
+    } catch (error) {
+      console.warn('[materials] hydrate failed', error);
+      set({ items: [] });
+    }
   },
 
   setSearch: (search) => set({ search }),

@@ -24,10 +24,10 @@ export default function FeedbackScreen() {
       await feedbackService.submit({ message, email });
       analyticsService.track('feedback_submitted');
       setMessage('');
-      showToast({ title: 'Feedback saved locally', message: 'Mock storage only.', tone: 'success' });
+      showToast({ title: 'Thanks', message: 'Feedback sent to the API.', tone: 'success' });
     } catch (error) {
       showToast({
-        title: 'Could not save',
+        title: 'Could not send',
         message: getUserFacingErrorMessage(error),
         tone: 'error',
       });
@@ -39,7 +39,7 @@ export default function FeedbackScreen() {
   return (
     <Screen scroll>
       <Text style={styles.lead}>
-        Feedback stays on this device in mock mode. Nothing is emailed to a server.
+        Tell us what to improve. Messages are stored on the AIHomeDecoration API.
       </Text>
       <TextInput
         label="Message"

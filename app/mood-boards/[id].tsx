@@ -5,7 +5,7 @@ import { Share, StyleSheet, Text, View } from 'react-native';
 
 import { EmptyState, PrimaryButton, Screen, SecondaryButton } from '@/components';
 import { routes } from '@/constants/routes';
-import { FURNITURE_CATALOGUE } from '@/mocks/furniture';
+import { furnitureApi } from '@/services/api/furnitureApi';
 import { moodBoardsService } from '@/services/moodBoards';
 import { useMoodBoardStore, useToastStore } from '@/store';
 import type { MoodBoard } from '@/types/planner';
@@ -37,12 +37,24 @@ export default function MoodBoardDetailsScreen() {
   }
 
   const addFurnitureLook = async () => {
-    const item = FURNITURE_CATALOGUE[0];
-    if (!item) return;
-    const next = await moodBoardsService.update(board.id, {
-      itemUris: [...board.itemUris, item.imageUri],
-    });
-    setBoard(next);
+    try {
+      const items = await furnitureApi.list();
+      const item = items[0];
+      if (!item) {
+        showToast({ title: 'No furniture', message: 'Catalogue is empty.', tone: 'info' });
+        return;
+      }
+      const next = await moodBoardsService.update(board.id, {
+        itemUris: [...board.itemUris, item.imageUri],
+      });
+      setBoard(next);
+    } catch (error) {
+      showToast({
+        title: 'Could not add image',
+        message: getUserFacingErrorMessage(error),
+        tone: 'error',
+      });
+    }
   };
 
   return (

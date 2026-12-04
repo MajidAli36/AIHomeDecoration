@@ -1,15 +1,37 @@
 import { Image } from 'expo-image';
-import { router, useLocalSearchParams } from 'expo-router';
+import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { useCallback, useState } from 'react';
 import { Linking, StyleSheet, Text, View } from 'react-native';
 
-import { EmptyState, PrimaryButton, Screen, SecondaryButton } from '@/components';
+import { EmptyState, LoadingState, PrimaryButton, Screen, SecondaryButton } from '@/components';
 import { routes } from '@/constants/routes';
 import { contractorsService } from '@/services/contractors';
+import type { Contractor } from '@/types/contractor';
 import { colors, radius, spacing, typography } from '@/theme';
 
 export default function ContractorProfileScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();
-  const contractor = contractorsService.getById(id);
+  const [contractor, setContractor] = useState<Contractor | null>(null);
+  const [loading, setLoading] = useState(true);
+
+  useFocusEffect(
+    useCallback(() => {
+      let alive = true;
+      setLoading(true);
+      void contractorsService.getById(id).then((item) => {
+        if (!alive) return;
+        setContractor(item);
+        setLoading(false);
+      });
+      return () => {
+        alive = false;
+      };
+    }, [id]),
+  );
+
+  if (loading) {
+    return <LoadingState fullScreen message="Loading contractor…" />;
+  }
 
   if (!contractor) {
     return (
@@ -30,7 +52,7 @@ export default function ContractorProfileScreen() {
         {contractor.category} · {contractor.cityLabel} · ★ {contractor.rating.toFixed(1)} ·{' '}
         {contractor.yearsExperience} yrs
       </Text>
-      {contractor.verified ? <Text style={styles.badge}>Verified listing (mock)</Text> : null}
+      {contractor.verified ? <Text style={styles.badge}>Verified listing</Text> : null}
 
       <Text style={styles.section}>About</Text>
       <Text style={styles.body}>{contractor.about}</Text>

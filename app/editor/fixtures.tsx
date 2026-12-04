@@ -12,8 +12,8 @@ import {
   SecondaryButton,
 } from '@/components';
 import { routes } from '@/constants/routes';
-import { FIXTURE_CATALOGUE, FIXTURE_CATEGORIES } from '@/mocks/fixtures';
 import { useEditorStore, useProjectStore, useToastStore } from '@/store';
+import { FIXTURE_CATEGORIES, useFixtureStore } from '@/store/fixtureStore';
 import type { FixtureCatalogueItem } from '@/types/fixture';
 import { colors, radius, spacing, typography } from '@/theme';
 import { toMetres } from '@/utils/measurements';
@@ -23,6 +23,8 @@ export default function FixturesCatalogueScreen() {
   const getProject = useProjectStore((s) => s.getProject);
   const projectsStatus = useProjectStore((s) => s.status);
   const hydrateProjects = useProjectStore((s) => s.hydrate);
+  const hydrateFixtures = useFixtureStore((s) => s.hydrate);
+  const getFiltered = useFixtureStore((s) => s.getFiltered);
   const scene = useEditorStore((s) => s.scene);
   const loadScene = useEditorStore((s) => s.loadScene);
   const addFixture = useEditorStore((s) => s.addFixture);
@@ -36,7 +38,8 @@ export default function FixturesCatalogueScreen() {
   useFocusEffect(
     useCallback(() => {
       void hydrateProjects();
-    }, [hydrateProjects]),
+      void hydrateFixtures();
+    }, [hydrateFixtures, hydrateProjects]),
   );
 
   useEffect(() => {
@@ -50,10 +53,10 @@ export default function FixturesCatalogueScreen() {
     });
   }, [loadScene, project, room]);
 
-  const items = useMemo(() => {
-    if (category === 'all') return FIXTURE_CATALOGUE;
-    return FIXTURE_CATALOGUE.filter((f) => f.category === category);
-  }, [category]);
+  const items = useMemo(
+    () => getFiltered(category as 'all' | FixtureCatalogueItem['category']),
+    [category, getFiltered],
+  );
 
   if (!projectId || !roomId) {
     return (

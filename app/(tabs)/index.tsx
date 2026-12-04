@@ -237,11 +237,12 @@ export default function HomeScreen() {
           style={[styles.pad, { marginTop: spacing['2xl'] }]}
         >
           <SectionHeader title="Quick actions" />
-          <View style={styles.grid}>
+          <View style={styles.actionsWrap}>
             {features.roomScanAR ? (
               <ActionTile
                 label="Scan room"
                 icon="scan-outline"
+                badge={isFeaturePreview('roomScanAR') ? 'Preview' : undefined}
                 onPress={() => {
                   if (firstRoom) {
                     router.push(routes.scanIntro(recentProject!.id, firstRoom.id));
@@ -250,19 +251,18 @@ export default function HomeScreen() {
                   needRoom('Create a project and room to start scanning.');
                 }}
               />
-            ) : (
-              <ActionTile
-                label="Measurements"
-                icon="resize-outline"
-                onPress={() => {
-                  if (firstRoom) {
-                    router.push(routes.measurements(recentProject!.id, firstRoom.id));
-                    return;
-                  }
-                  needRoom('Create a project and room to add measurements.');
-                }}
-              />
-            )}
+            ) : null}
+            <ActionTile
+              label="Measurements"
+              icon="resize-outline"
+              onPress={() => {
+                if (firstRoom) {
+                  router.push(routes.measurements(recentProject!.id, firstRoom.id));
+                  return;
+                }
+                needRoom('Create a project and room to add measurements.');
+              }}
+            />
             {features.roomViewer3D ? (
               <ActionTile
                 label="3D viewer"
@@ -275,15 +275,6 @@ export default function HomeScreen() {
                   }
                   needRoom('Create a project and room to open the 3D Room Viewer.');
                 }}
-              />
-            ) : null}
-          </View>
-          <View style={[styles.grid, { marginTop: spacing.md }]}>
-            {features.propertyStudio ? (
-              <ActionTile
-                label="Projects studio"
-                icon="business-outline"
-                onPress={() => router.push(routes.studioTab)}
               />
             ) : null}
             <ActionTile
@@ -311,17 +302,62 @@ export default function HomeScreen() {
                 needRoom('Create a room to start an estimate.');
               }}
             />
-            {features.planner && planningIntent !== 'single_room' ? (
+            {features.propertyStudio ? (
+              <ActionTile
+                label="Studio"
+                icon="business-outline"
+                onPress={() => router.push(routes.studioTab)}
+              />
+            ) : null}
+            <ActionTile
+              label="Furniture"
+              icon="bed-outline"
+              onPress={() => router.push(routes.furnitureIndex)}
+            />
+            <ActionTile
+              label="Materials"
+              icon="color-palette-outline"
+              onPress={() => router.push(routes.materialsIndex)}
+            />
+            {features.planner ? (
               <ActionTile
                 label="Planner"
                 icon="checkbox-outline"
                 onPress={() => router.push(routes.plannerIndex)}
               />
-            ) : features.contractors ? (
+            ) : null}
+            {features.contractors ? (
               <ActionTile
                 label="Contractors"
                 icon="people-outline"
                 onPress={() => router.push(routes.contractorsIndex)}
+              />
+            ) : null}
+            {features.moodBoards ? (
+              <ActionTile
+                label="Mood boards"
+                icon="images-outline"
+                onPress={() => router.push(routes.moodBoardsIndex)}
+              />
+            ) : null}
+            {features.guides ? (
+              <ActionTile
+                label="Guides"
+                icon="book-outline"
+                onPress={() => router.push(routes.guidesIndex)}
+              />
+            ) : null}
+            {features.budgetTracker ? (
+              <ActionTile
+                label="Budget"
+                icon="wallet-outline"
+                onPress={() => {
+                  if (recentProject) {
+                    router.push(routes.budgetTracker(recentProject.id));
+                    return;
+                  }
+                  needRoom('Create a project first to open the budget tracker.');
+                }}
               />
             ) : null}
           </View>
@@ -490,8 +526,9 @@ const styles = StyleSheet.create({
   heroScrim: {
     backgroundColor: 'rgba(17,17,17,0.38)',
   },
-  grid: {
+  actionsWrap: {
     flexDirection: 'row',
+    flexWrap: 'wrap',
     gap: 12,
   },
 });

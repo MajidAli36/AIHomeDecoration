@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 
 import { STORAGE_KEYS } from '@/constants/storageKeys';
-import { STYLE_CATALOGUE } from '@/mocks/styles';
+import { styleApi } from '@/services/api/styleApi';
 import { asyncStorage } from '@/services/storage';
 import type { DesignStyle } from '@/types/style';
 
@@ -20,21 +20,26 @@ interface StyleState {
 }
 
 export const useStyleStore = create<StyleState>((set, get) => ({
-  styles: STYLE_CATALOGUE,
+  styles: [],
   search: '',
   favouritesOnly: false,
   selectedStyleId: null,
 
   hydrate: async () => {
     const favouriteIds =
-      (await asyncStorage.getItem<string[]>(STORAGE_KEYS.STYLE_FAVOURITES)) ??
-      STYLE_CATALOGUE.filter((s) => s.isFavourite).map((s) => s.id);
-    set({
-      styles: STYLE_CATALOGUE.map((style) => ({
-        ...style,
-        isFavourite: favouriteIds.includes(style.id),
-      })),
-    });
+      (await asyncStorage.getItem<string[]>(STORAGE_KEYS.STYLE_FAVOURITES)) ?? [];
+    try {
+      const remote = await styleApi.list();
+      set({
+        styles: remote.map((style) => ({
+          ...style,
+          isFavourite: favouriteIds.includes(style.id) || style.isFavourite,
+        })),
+      });
+    } catch (error) {
+      console.warn('[styles] hydrate failed', error);
+      set({ styles: [] });
+    }
   },
 
   setSearch: (search) => set({ search }),

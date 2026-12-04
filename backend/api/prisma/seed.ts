@@ -3,6 +3,7 @@ import { createHash, randomUUID } from 'node:crypto';
 import { PrismaClient } from '@prisma/client';
 import bcrypt from 'bcryptjs';
 
+import { seedCatalogues } from './seedCatalogues';
 import { SEED_RATE_BOOKS } from './seedRates';
 
 const prisma = new PrismaClient();
@@ -212,6 +213,8 @@ async function main() {
       },
     }),
   ]);
+
+  await seedCatalogues(prisma);
 
   // pgvector demo embeddings (mock vectors) for similarity search.
   try {

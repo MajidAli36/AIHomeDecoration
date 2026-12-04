@@ -10,7 +10,6 @@ import {
   SecondaryButton,
 } from '@/components';
 import { routes } from '@/constants/routes';
-import { contractorsService } from '@/services/contractors';
 import { useContractorStore, useToastStore } from '@/store';
 import { colors, radius, spacing, typography } from '@/theme';
 import { formatPrice } from '@/utils/format';
@@ -19,6 +18,8 @@ import { getUserFacingErrorMessage } from '@/utils/errors';
 export default function CompareQuotesScreen() {
   const { requestId } = useLocalSearchParams<{ requestId: string }>();
   const refreshQuotes = useContractorStore((s) => s.refreshQuotes);
+  const hydrate = useContractorStore((s) => s.hydrate);
+  const contractors = useContractorStore((s) => s.contractors);
   const requests = useContractorStore((s) => s.requests);
   const quotes = useContractorStore((s) => s.quotes);
   const acceptQuoteAsExpense = useContractorStore((s) => s.acceptQuoteAsExpense);
@@ -28,8 +29,9 @@ export default function CompareQuotesScreen() {
 
   useFocusEffect(
     useCallback(() => {
+      void hydrate();
       void refreshQuotes();
-    }, [refreshQuotes]),
+    }, [hydrate, refreshQuotes]),
   );
 
   const request = useMemo(
@@ -85,14 +87,14 @@ export default function CompareQuotesScreen() {
   return (
     <Screen scroll>
       <View style={styles.banner}>
-        <Text style={styles.bannerTitle}>Compare mock quotes</Text>
+        <Text style={styles.bannerTitle}>Compare quotes</Text>
         <Text style={styles.bannerBody}>
-          Status: {request.status}. Accepting adds a budget expense — still sample data only.
+          Status: {request.status}. Accepting adds a contractor expense to the project budget.
         </Text>
       </View>
 
       {rows.map((quote) => {
-        const contractor = contractorsService.getById(quote.contractorId);
+        const contractor = contractors.find((c) => c.id === quote.contractorId);
         return (
           <View key={quote.id} style={styles.card}>
             <Text style={styles.name}>{contractor?.name ?? quote.contractorId}</Text>

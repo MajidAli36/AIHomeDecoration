@@ -23,7 +23,7 @@ export interface FixtureCatalogueItem {
   /** Short badge for list cards. */
   badge: string;
   description: string;
-  isMock: true;
+  isMock?: boolean;
 }
 
 export interface PlacedFixture {

@@ -18,3 +18,5 @@ export { usePlannerStore } from './plannerStore';
 export { useMoodBoardStore } from './moodBoardStore';
 export { useArchitectureStore } from './architectureStore';
 export { useHouseStudioStore } from './houseStudioStore';
+export { useFixtureStore, FIXTURE_CATEGORIES } from './fixtureStore';
+export { useGuideStore } from './guideStore';

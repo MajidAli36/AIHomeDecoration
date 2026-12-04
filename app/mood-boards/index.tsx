@@ -11,8 +11,7 @@ import {
   TextInput,
 } from '@/components';
 import { routes } from '@/constants/routes';
-import { STYLE_CATALOGUE } from '@/mocks/styles';
-import { useMoodBoardStore, useToastStore } from '@/store';
+import { useMoodBoardStore, useStyleStore, useToastStore } from '@/store';
 import { colors, radius, spacing, typography } from '@/theme';
 import { getUserFacingErrorMessage } from '@/utils/errors';
 
@@ -20,6 +19,8 @@ export default function MoodBoardsIndexScreen() {
   const hydrate = useMoodBoardStore((s) => s.hydrate);
   const boards = useMoodBoardStore((s) => s.boards);
   const create = useMoodBoardStore((s) => s.create);
+  const hydrateStyles = useStyleStore((s) => s.hydrate);
+  const stylesList = useStyleStore((s) => s.styles);
   const showToast = useToastStore((s) => s.showToast);
   const [title, setTitle] = useState('');
   const [busy, setBusy] = useState(false);
@@ -27,13 +28,14 @@ export default function MoodBoardsIndexScreen() {
   useFocusEffect(
     useCallback(() => {
       void hydrate();
-    }, [hydrate]),
+      void hydrateStyles();
+    }, [hydrate, hydrateStyles]),
   );
 
   const make = async () => {
     setBusy(true);
     try {
-      const style = STYLE_CATALOGUE[0];
+      const style = stylesList[0];
       const board = await create({
         title: title || 'New mood board',
         itemUris: style ? [style.previewUri] : [],

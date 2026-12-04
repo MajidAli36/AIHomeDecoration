@@ -12,7 +12,7 @@ interface ContractorStoreState {
   quotes: Quote[];
   status: 'idle' | 'loading' | 'ready' | 'error';
   error: string | null;
-  hydrate: (filters?: { cityId?: string; category?: string; query?: string }) => void;
+  hydrate: (filters?: { cityId?: string; category?: string; query?: string }) => Promise<void>;
   refreshQuotes: () => Promise<void>;
   requestQuotes: (input: {
     estimateId: string;
@@ -31,12 +31,14 @@ export const useContractorStore = create<ContractorStoreState>((set, get) => ({
   status: 'idle',
   error: null,
 
-  hydrate: (filters) => {
-    set({
-      contractors: contractorsService.list(filters),
-      status: 'ready',
-      error: null,
-    });
+  hydrate: async (filters) => {
+    set({ status: 'loading', error: null });
+    try {
+      const contractors = await contractorsService.list(filters);
+      set({ contractors, status: 'ready', error: null });
+    } catch (error) {
+      set({ status: 'error', error: getUserFacingErrorMessage(error), contractors: [] });
+    }
   },
 
   refreshQuotes: async () => {
@@ -64,14 +66,14 @@ export const useContractorStore = create<ContractorStoreState>((set, get) => ({
 
   acceptQuoteAsExpense: async (quoteId) => {
     const { request, quote } = await contractorsService.acceptQuote(quoteId);
-    const contractor = contractorsService.getById(quote.contractorId);
+    const contractor = await contractorsService.getById(quote.contractorId);
     await budgetService.add({
       projectId: request.projectId,
       amount: quote.amount,
       currency: quote.currency,
       category: 'Contractor',
       paidTo: contractor?.name,
-      note: `Accepted mock quote ${quote.id} · ${quote.notes}`,
+      note: `Accepted quote ${quote.id} · ${quote.notes}`,
     });
     await get().refreshQuotes();
     return quote;

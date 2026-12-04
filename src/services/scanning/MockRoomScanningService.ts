@@ -190,10 +190,10 @@ function buildSimulatedMeasurements(
   };
 }
 
-export const MockRoomScanningService: RoomScanningService = {
+/** Client-side simulated scan (Expo Go has no metric AR). */
+export const roomScanningService: RoomScanningService = {
   async isSupported() {
-    // Expo Go cannot provide accurate AR metric scanning.
-    return false;
+    return true;
   },
 
   async startSimulatedScan({ roomId, widthM, lengthM, heightM, onProgress }) {
@@ -213,7 +213,7 @@ export const MockRoomScanningService: RoomScanningService = {
     const result: ScanResult = {
       scanId: createId('scan'),
       simulated: true,
-      unsupportedDevice: true,
+      unsupportedDevice: false,
       surfacesDetected: STEPS.map((s) => s.surface),
       measurements: buildSimulatedMeasurements(roomId, widthM, lengthM, heightM),
       notes:
@@ -222,6 +222,9 @@ export const MockRoomScanningService: RoomScanningService = {
     return result;
   },
 };
+
+/** @deprecated Use roomScanningService */
+export const MockRoomScanningService = roomScanningService;
 
 /** Placeholder interface export for future native implementation. */
 export type NativeRoomScanningService = RoomScanningService;

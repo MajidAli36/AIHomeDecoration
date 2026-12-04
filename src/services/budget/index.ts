@@ -1,4 +1,4 @@
-import { budgetMock } from './mock';
+import { budgetApi } from '@/services/api/budgetApi';
 import type { BudgetSummary, Expense, ExpenseCategory } from './types';
 
 export type * from './types';
@@ -22,4 +22,9 @@ export interface BudgetService {
   ) => Promise<BudgetSummary>;
 }
 
-export const budgetService: BudgetService = budgetMock;
+export const budgetService: BudgetService = {
+  listByProject: (projectId) => budgetApi.listByProject(projectId),
+  add: (input) => budgetApi.add(input),
+  summary: (projectId, budgetAmount, estimateTotal) =>
+    budgetApi.summary(projectId, budgetAmount, estimateTotal),
+};

@@ -14,8 +14,8 @@ import {
 import { routes } from '@/constants/routes';
 import { WallElevationView } from '@/features/editor/WallElevationView';
 import { RoomGLView } from '@/features/editor/RoomGLView';
-import { FIXTURE_CATALOGUE } from '@/mocks/fixtures';
 import { useEditorStore, useProjectStore, useToastStore } from '@/store';
+import { useFixtureStore } from '@/store/fixtureStore';
 import type { WallId } from '@/types/fixture';
 import { WALL_IDS, WALL_LABELS } from '@/types/fixture';
 import { colors, spacing, typography } from '@/theme';
@@ -38,8 +38,11 @@ export default function WallStudioScreen() {
   const undo = useEditorStore((s) => s.undo);
   const redo = useEditorStore((s) => s.redo);
   const showToast = useToastStore((s) => s.showToast);
+  const hydrateFixtures = useFixtureStore((s) => s.hydrate);
+  const fixtureItems = useFixtureStore((s) => s.items);
+  const getFixture = useFixtureStore((s) => s.getById);
 
-  const [pendingFixtureId, setPendingFixtureId] = useState<string | null>('fix_switch_1');
+  const [pendingFixtureId, setPendingFixtureId] = useState<string | null>(null);
 
   const project = projectId ? getProject(projectId) : undefined;
   const room = project?.rooms.find((r) => r.id === roomId);
@@ -47,8 +50,15 @@ export default function WallStudioScreen() {
   useFocusEffect(
     useCallback(() => {
       void hydrateProjects();
-    }, [hydrateProjects]),
+      void hydrateFixtures();
+    }, [hydrateFixtures, hydrateProjects]),
   );
+
+  useEffect(() => {
+    if (!pendingFixtureId && fixtureItems[0]) {
+      setPendingFixtureId(fixtureItems[0].id);
+    }
+  }, [fixtureItems, pendingFixtureId]);
 
   useEffect(() => {
     if (!project || !room) return;
@@ -93,7 +103,7 @@ export default function WallStudioScreen() {
     return <LoadingState fullScreen message="Preparing studio…" />;
   }
 
-  const pending = FIXTURE_CATALOGUE.find((f) => f.id === pendingFixtureId) ?? null;
+  const pending = pendingFixtureId ? getFixture(pendingFixtureId) ?? null : null;
   const wallFixtures = (scene.fixtures ?? []).filter((f) => f.wall === scene.activeWall);
 
   return (
@@ -144,7 +154,7 @@ export default function WallStudioScreen() {
 
       <Text style={styles.section}>Quick place</Text>
       <FilterChips
-        options={FIXTURE_CATALOGUE.slice(0, 8).map((f) => ({
+        options={fixtureItems.slice(0, 8).map((f) => ({
           label: f.badge,
           value: f.id,
         }))}

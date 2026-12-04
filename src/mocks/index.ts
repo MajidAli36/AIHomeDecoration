@@ -1,15 +1,12 @@
 /**
- * Mock data and service adapters for frontend-only development.
+ * Remaining local seed helpers for Property Studio (no catalogue API yet).
+ * Product catalogues (styles, furniture, materials, guides, fixtures, contractors)
+ * are served from the Next.js API.
  */
 
 export const MOCK_MODE_BANNER =
-  'Running in mock mode — no backend server is required.';
+  'API mode — catalogues and projects load from EXPO_PUBLIC_API_BASE_URL.';
 
-export * from './dashboard';
-export * from './styles';
-export * from './furniture';
-export * from './materials';
 export * from './plans';
-export * from './fixtures';
 export * from './buildingTemplates';
 export * from './sampleHouse';

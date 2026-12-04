@@ -5,7 +5,7 @@ import { StyleSheet, Text, View } from 'react-native';
 import { EmptyState, LoadingState, ProgressIndicator, Screen, SecondaryButton } from '@/components';
 import { isFeatureEnabled } from '@/config/features';
 import { routes } from '@/constants/routes';
-import { MockRoomScanningService } from '@/services/scanning/MockRoomScanningService';
+import { roomScanningService } from '@/services/scanning/MockRoomScanningService';
 import { useProjectStore, useSubscriptionStore, useToastStore } from '@/store';
 import { colors, radius, spacing, typography } from '@/theme';
 import { toMetres } from '@/utils/measurements';
@@ -36,11 +36,11 @@ export default function ScanCameraScreen() {
     started.current = true;
 
     void (async () => {
-      const supported = await MockRoomScanningService.isSupported();
+      const supported = await roomScanningService.isSupported();
       setUnsupported(!supported);
       try {
         await consumeCredits('scan_simulate', `Simulated room scan (${room.name})`);
-        const result = await MockRoomScanningService.startSimulatedScan({
+        const result = await roomScanningService.startSimulatedScan({
           roomId: room.id,
           widthM: toMetres(room.width, room.unit),
           lengthM: toMetres(room.length, room.unit),

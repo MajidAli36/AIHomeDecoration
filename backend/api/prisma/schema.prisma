@@ -23,12 +23,17 @@ model User {
   createdAt            DateTime @default(now())
   updatedAt            DateTime @updatedAt
 
-  refreshTokens RefreshToken[]
-  projects      Project[]
-  estimates     Estimate[]
-  designs       Design[]
-  aiJobs        AiJob[]
-  creditLedger  CreditTransaction[]
+  refreshTokens    RefreshToken[]
+  projects         Project[]
+  estimates        Estimate[]
+  designs          Design[]
+  aiJobs           AiJob[]
+  creditLedger     CreditTransaction[]
+  budgetExpenses   BudgetExpense[]
+  plannerTasks     PlannerTask[]
+  moodBoards       MoodBoard[]
+  quoteRequests    QuoteRequest[]
+  feedbackMessages FeedbackMessage[]
 
   @@index([planId])
   @@index([countryCode])
@@ -312,4 +317,185 @@ model Embedding {
   @@unique([entityType, entityId])
   @@index([entityType])
   @@map("embeddings")
+}
+
+// ---------------------------------------------------------------------------
+// Catalogues (public read) + per-user data (budget, planner, mood boards, quotes)
+// ---------------------------------------------------------------------------
+
+model StyleItem {
+  id                       String   @id
+  name                     String
+  description              String   @default("")
+  previewUri               String   @default("")
+  colourPalette            String[] @default([])
+  materials                String[] @default([])
+  furnitureCharacteristics String[] @default([])
+  tags                     String[] @default([])
+  sortOrder                Int      @default(0)
+  active                   Boolean  @default(true)
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@index([active, sortOrder])
+  @@map("style_items")
+}
+
+model GuideItem {
+  id        String   @id
+  title     String
+  summary   String   @default("")
+  body      String   @default("")
+  sortOrder Int      @default(0)
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([active, sortOrder])
+  @@map("guide_items")
+}
+
+model FixtureItem {
+  id          String   @id
+  name        String
+  category    String // electrical | controls | decor | drawing
+  widthCm     Float
+  heightCm    Float
+  colour      String
+  badge       String
+  description String   @default("")
+  sortOrder   Int      @default(0)
+  active      Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([active, category])
+  @@map("fixture_items")
+}
+
+model ContractorListing {
+  id              String   @id
+  name            String
+  category        String
+  cityId          String
+  cityLabel       String
+  about           String   @default("")
+  rating          Float    @default(0)
+  yearsExperience Int      @default(0)
+  verified        Boolean  @default(false)
+  phone           String   @default("")
+  whatsapp        String   @default("")
+  portfolioUris   String[] @default([])
+  services        String[] @default([])
+  active          Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([active, category])
+  @@index([active, cityId])
+  @@map("contractors")
+}
+
+model QuoteRequest {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  estimateId    String
+  projectId     String
+  contractorIds String[] @default([])
+  message       String   @default("")
+  status        String   @default("received") // sent | received | accepted | declined
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  quotes Quote[]
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([projectId])
+  @@index([estimateId])
+  @@map("quote_requests")
+}
+
+model Quote {
+  id           String       @id @default(cuid())
+  requestId    String
+  request      QuoteRequest @relation(fields: [requestId], references: [id], onDelete: Cascade)
+  contractorId String
+  amount       Float
+  currency     String       @default("PKR")
+  timelineDays Int
+  notes        String       @default("")
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@index([requestId])
+  @@index([contractorId])
+  @@map("quotes")
+}
+
+model BudgetExpense {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId  String
+  amount     Float
+  currency   String   @default("PKR")
+  category   String // Materials | Labour | Contractor | Transport | Misc
+  date       String // YYYY-MM-DD
+  paidTo     String?
+  note       String?
+  receiptUri String?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, projectId, createdAt(sort: Desc)])
+  @@index([projectId])
+  @@map("budget_expenses")
+}
+
+model PlannerTask {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String
+  phase     String // Demolition | Grey structure | Finishing | Furnishing
+  title     String
+  done      Boolean  @default(false)
+  dueDate   String? // YYYY-MM-DD or ISO string, stored as sent by the client
+  sortOrder Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, projectId, sortOrder])
+  @@index([projectId])
+  @@map("planner_tasks")
+}
+
+model MoodBoard {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  projectId String?
+  title     String
+  itemUris  String[] @default([])
+  colors    String[] @default([])
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([userId, updatedAt(sort: Desc)])
+  @@index([projectId])
+  @@map("mood_boards")
+}
+
+model FeedbackMessage {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  message   String
+  email     String?
+  createdAt DateTime @default(now())
+
+  @@index([createdAt(sort: Desc)])
+  @@index([userId])
+  @@map("feedback_messages")
 }

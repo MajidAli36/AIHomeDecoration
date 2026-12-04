@@ -30,7 +30,8 @@ export const usePlannerStore = create<PlannerState>((set, get) => ({
   },
 
   toggle: async (taskId) => {
-    const task = await plannerService.toggle(taskId);
+    const current = get().tasks.find((t) => t.id === taskId);
+    const task = await plannerService.toggle(taskId, !(current?.done ?? false));
     set({
       tasks: get().tasks.map((t) => (t.id === taskId ? task : t)),
     });

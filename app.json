@@ -65,7 +65,7 @@
       "typedRoutes": true
     },
     "extra": {
-      "apiBaseUrl": "http://localhost:3001"
+      "apiBaseUrl": "http://158.220.118.8:3002"
     }
   }
 }

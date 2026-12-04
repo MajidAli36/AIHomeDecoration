@@ -58,7 +58,9 @@ export function ActionTile({ label, icon, onPress, badge }: ActionTileProps) {
 
 const styles = StyleSheet.create({
   tile: {
-    flex: 1,
+    flexGrow: 1,
+    flexBasis: '46%',
+    maxWidth: '48.5%',
     minHeight: 112,
     borderWidth: StyleSheet.hairlineWidth,
     gap: 12,
