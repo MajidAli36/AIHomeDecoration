@@ -127,7 +127,7 @@ Worker (second terminal): set the same `DATABASE_URL` / `REDIS_URL` / `AI_SERVIC
 | GET | `/api/health` (checks Postgres + Redis) |
 | POST | `/api/auth/register` · `/login` · `/refresh` · `/logout` |
 | CRUD | `/api/projects` · `/api/projects/{id}` |
-| Rooms | `/api/projects/{projectId}/rooms` · `/api/rooms/{id}` · `/images` |
+| Rooms | `/api/projects/{id}/rooms` · `/api/rooms/{id}` · `/images` |
 | Estimates | `GET/POST /api/estimates` |
 | Rates | `GET /api/rates/{countryCode}` (Redis-cached country books) |
 | Search | `GET /api/search/similar?entityType=furniture&entityId=…` (pgvector) |

@@ -5,7 +5,7 @@ import { fail, ok } from '@/lib/http';
 import { mapRoom } from '@/lib/mappers';
 import { prisma } from '@/lib/prisma';
 
-type Ctx = { params: Promise<{ projectId: string }> };
+type Ctx = { params: Promise<{ id: string }> };
 
 const roomSchema = z.object({
   name: z.string().min(1),
@@ -24,7 +24,7 @@ async function assertProject(userId: string, projectId: string) {
 export async function GET(req: Request, ctx: Ctx) {
   const user = await requireUser(req);
   if (!user) return fail('Unauthorized.', 'UNAUTHORIZED', 401);
-  const { projectId } = await ctx.params;
+  const { id: projectId } = await ctx.params;
   if (!(await assertProject(user.id, projectId))) {
     return fail('Project not found.', 'NOT_FOUND', 404);
   }
@@ -39,7 +39,7 @@ export async function GET(req: Request, ctx: Ctx) {
 export async function POST(req: Request, ctx: Ctx) {
   const user = await requireUser(req);
   if (!user) return fail('Unauthorized.', 'UNAUTHORIZED', 401);
-  const { projectId } = await ctx.params;
+  const { id: projectId } = await ctx.params;
   if (!(await assertProject(user.id, projectId))) {
     return fail('Project not found.', 'NOT_FOUND', 404);
   }

@@ -40,9 +40,9 @@ Module: `authApi.ts`
 |--------|------|---------|
 | GET | `/api/projects` | List projects |
 | POST | `/api/projects` | Create project |
-| GET | `/api/projects/{projectId}` | Project details |
-| PUT | `/api/projects/{projectId}` | Update project |
-| DELETE | `/api/projects/{projectId}` | Delete project |
+| GET | `/api/projects/{id}` | Project details |
+| PUT | `/api/projects/{id}` | Update project |
+| DELETE | `/api/projects/{id}` | Delete project |
 
 Module: `projectApi.ts`
 
@@ -50,8 +50,8 @@ Module: `projectApi.ts`
 
 | Method | Path | Purpose |
 |--------|------|---------|
-| GET | `/api/projects/{projectId}/rooms` | List rooms |
-| POST | `/api/projects/{projectId}/rooms` | Create room |
+| GET | `/api/projects/{id}/rooms` | List rooms |
+| POST | `/api/projects/{id}/rooms` | Create room |
 | GET | `/api/rooms/{id}` | Room details |
 | PUT | `/api/rooms/{id}` | Update room |
 | POST | `/api/rooms/{id}/images` | Upload room images |

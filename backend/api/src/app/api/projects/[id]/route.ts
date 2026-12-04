@@ -5,7 +5,7 @@ import { fail, ok } from '@/lib/http';
 import { mapProject } from '@/lib/mappers';
 import { prisma } from '@/lib/prisma';
 
-type Ctx = { params: Promise<{ projectId: string }> };
+type Ctx = { params: Promise<{ id: string }> };
 
 const updateSchema = z.object({
   title: z.string().min(1).optional(),
@@ -27,7 +27,7 @@ async function ownedProject(userId: string, projectId: string) {
 export async function GET(req: Request, ctx: Ctx) {
   const user = await requireUser(req);
   if (!user) return fail('Unauthorized.', 'UNAUTHORIZED', 401);
-  const { projectId } = await ctx.params;
+  const { id: projectId } = await ctx.params;
   const project = await ownedProject(user.id, projectId);
   if (!project) return fail('Project not found.', 'NOT_FOUND', 404);
   return ok(mapProject(project));
@@ -36,7 +36,7 @@ export async function GET(req: Request, ctx: Ctx) {
 export async function PUT(req: Request, ctx: Ctx) {
   const user = await requireUser(req);
   if (!user) return fail('Unauthorized.', 'UNAUTHORIZED', 401);
-  const { projectId } = await ctx.params;
+  const { id: projectId } = await ctx.params;
 
   try {
     const existing = await ownedProject(user.id, projectId);
@@ -60,7 +60,7 @@ export async function PUT(req: Request, ctx: Ctx) {
 export async function DELETE(req: Request, ctx: Ctx) {
   const user = await requireUser(req);
   if (!user) return fail('Unauthorized.', 'UNAUTHORIZED', 401);
-  const { projectId } = await ctx.params;
+  const { id: projectId } = await ctx.params;
   const existing = await ownedProject(user.id, projectId);
   if (!existing) return fail('Project not found.', 'NOT_FOUND', 404);
   await prisma.project.delete({ where: { id: projectId } });
